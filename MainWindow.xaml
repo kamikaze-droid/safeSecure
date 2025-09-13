@@ -1,0 +1,118 @@
+﻿<Window x:Class="Tranversal.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        Title="Plateforme Sécurité"
+        Height="700" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource MaterialDesignPaper}"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- Template d'item pour les alertes -->
+        <DataTemplate x:Key="AlertItemTemplate">
+            <StackPanel Orientation="Horizontal" Margin="4">
+                <materialDesign:PackIcon Kind="{Binding IconKind}"
+                                         Width="18" Height="18" Margin="0,0,6,0"/>
+                <TextBlock>
+                    <Run Text="{Binding Message}"/>
+                    <Run Text=" - "/>
+                    <Run Text="{Binding Time, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}"/>
+                </TextBlock>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="3*" />
+            <RowDefinition Height="2*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Flux caméra (aucun bouton) -->
+        <Border Grid.Row="0" Grid.Column="0" BorderBrush="#DDD" BorderThickness="1" CornerRadius="6" Padding="8">
+            <Image x:Name="LiveFeed" Stretch="Uniform"/>
+        </Border>
+
+        <!-- Alertes -->
+        <Border Grid.Row="0" Grid.Column="1" BorderBrush="#DDD" BorderThickness="1" CornerRadius="6" Padding="12" Margin="8,0,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <materialDesign:PackIcon Kind="Alarm" Width="24" Height="24" Margin="0,0,8,0"/>
+                    <TextBlock Text="Alertes" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <ListBox x:Name="AlertList"
+                         ItemsSource="{Binding Alerts}"
+                         ItemTemplate="{StaticResource AlertItemTemplate}"
+                         BorderThickness="1"
+                         Height="380"
+                         Padding="4"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Images capturées -->
+        <Border Grid.Row="1" Grid.Column="0" BorderBrush="#DDD" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,8,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <materialDesign:PackIcon Kind="Camera" Width="24" Height="24" Margin="0,0,12,0"/>
+                    <TextBlock Text="Images Capturées" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Height="200">
+                    <ItemsControl ItemsSource="{Binding CapturedImages}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel IsItemsHost="True" Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="1" BorderBrush="Gray" Margin="5">
+                                    <Image Source="{Binding}" Width="150" Height="100" Stretch="UniformToFill"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <!-- Statistiques -->
+        <Border Grid.Row="1" Grid.Column="1" BorderBrush="#DDD" BorderThickness="1" CornerRadius="6" Padding="12" Margin="8,8,0,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <materialDesign:PackIcon Kind="ChartBar" Width="24" Height="24" Margin="0,0,12,0"/>
+                    <TextBlock Text="Statistiques" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <!-- Compteurs -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Total alertes : " FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Alerts.Count}" Margin="4,0,12,0"/>
+                    <TextBlock Text="Total captures : " FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding CapturedImages.Count}" Margin="4,0,0,0"/>
+                </StackPanel>
+
+                <!-- Histogramme Alertes / 10s -->
+                <lvc:CartesianChart Series="{Binding Series}"
+                                    XAxes="{Binding XAxes}"
+                                    YAxes="{Binding YAxes}"
+                                    LegendPosition="Hidden"
+                                    Height="220"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Footer -->
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
+                   Text="© Projet Tranversal — Détection automatique (personne) + Alertes + Captures + Stats"
+                   Foreground="Gray" HorizontalAlignment="Center"/>
+    </Grid>
+</Window>
